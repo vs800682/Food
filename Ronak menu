@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR Order — WhatsApp Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf6ef;--card:#fff;--ink:#231a12;--mute:#7a6a5c;--acc:#e2552b;--wa:#25d366;--line:#eee1d2;--soft:#fdebe2}
+@media (prefers-color-scheme:dark){:root{--bg:#14100c;--card:#1f1913;--ink:#f6ece2;--mute:#b5a493;--line:#33291f;--soft:#33201a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Outfit,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 120px}
+button{font:inherit;cursor:pointer}
+.hero{background:linear-gradient(135deg,var(--acc),#f29b38);color:#fff;padding:26px 16px 22px;text-align:center}
+.hero h1{margin:0;font-size:26px;font-weight:800}
+.hero p{margin:4px 0 0;opacity:.9;font-size:14px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.cats button{white-space:nowrap;border:0;background:var(--soft);color:var(--acc);border-radius:20px;padding:7px 14px;font-weight:600;font-size:14px}
+.cat h2{font-size:18px;margin:18px 0 8px}
+.it{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.it .em{font-size:30px;width:48px;height:48px;display:grid;place-items:center;background:var(--soft);border-radius:12px;flex:none}
+.it .tx{flex:1;min-width:0}
+.it b{display:block}
+.it .ds{color:var(--mute);font-size:13px}
+.it .pr{font-weight:700;margin-top:2px}
+.veg{display:inline-block;width:10px;height:10px;border:1.5px solid #1a9a4b;border-radius:2px;position:relative;margin-right:4px}
+.veg::after{content:"";position:absolute;inset:2px;border-radius:50%;background:#1a9a4b}
+.veg.nv{border-color:#c0392b}.veg.nv::after{background:#c0392b}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:32px;height:32px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-size:18px;font-weight:700}
+.add{border:1.5px solid var(--acc);background:transparent;color:var(--acc);border-radius:10px;padding:6px 16px;font-weight:700}
+.msg{text-align:center;color:var(--mute);padding:40px 10px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none}
+.bar button{width:100%;max-width:528px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;border:0;border-radius:16px;padding:15px 18px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet .in{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 10px;display:flex;justify-content:space-between}
+.sheet h3 button{border:0;background:none;font-size:20px;color:var(--mute)}
+.line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin:10px 0 14px}
+.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+.f input,.f textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit;background:var(--bg);color:var(--ink)}
+.seg{display:flex;gap:8px;margin-top:4px}
+.seg label{flex:1;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;color:var(--ink)}
+.seg input{display:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.wa{display:block;text-align:center;text-decoration:none;margin-top:16px;border-radius:16px;padding:15px;background:var(--wa);color:#fff;font-weight:800;font-size:17px}
+.wa.dis{opacity:.45;pointer-events:none}
+.err{color:#c0392b;font-size:13px;min-height:18px;margin-top:6px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.box h3{margin:0 0 6px}
+.box ol{padding-left:18px;font-size:14px;margin:6px 0 0}
+.box input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit;background:var(--bg);color:var(--ink);margin-top:8px}
+.go{width:100%;border:0;border-radius:12px;padding:13px;background:var(--acc);color:#fff;font-weight:700;margin-top:10px}
+.qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:16px;margin:12px 0}
+.qr img,.qr canvas{max-width:240px;width:100%;height:auto}
+.link{word-break:break-all;font-size:13px;background:var(--soft);border-radius:10px;padding:10px}
+.muted{color:var(--mute);font-size:14px}
+.ok{color:#1a9a4b}.bad{color:#c0392b}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;inset:0;text-align:center;padding-top:40px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><h1 id="shopName">🍽️ Menu</h1><p id="shopTag">Loading...</p></header>
+<div class="wrap">
+  <main id="vMenu" style="display:none"><div class="cats" id="cats"></div><div id="menu"><div class="msg">Menu load ho raha hai...</div></div></main>
+
+  <section id="vSetup" style="display:none">
+    <div class="box">
+      <h3>🔳 Naya Restaurant Setup</h3>
+      <p class="muted">Restaurant ki Google Sheet ka link daalo. Customer link aur QR code ban jayega.</p>
+      <input id="sLink" placeholder="https://docs.google.com/spreadsheets/d/....">
+      <button class="go" id="sGo">✅ Check karo &amp; QR banao</button>
+      <div id="sOut"></div>
+    </div>
+    <div class="box">
+      <h3>📋 Sheet kaise banayein</h3>
+      <ol>
+        <li>Template file ko Google Sheets mein kholo (File → Import) — 2 tabs: <b>Menu</b> aur <b>Settings</b></li>
+        <li>Settings tab ki 2nd line mein restaurant ka naam aur 10-digit WhatsApp number likho</li>
+        <li>Menu mein items aur price likho (Price mein sirf number, ₹ nahi). Available = <b>No</b> likho to item chhup jayega</li>
+        <li>Share → General access → <b>Anyone with the link: Viewer</b></li>
+        <li>Sheet ka link upar paste karo → QR print karo</li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<div class="bar" id="bar"><button id="bCart"><span id="bCount">0 items</span><span id="bTot">View Cart ₹0 →</span></button></div>
+<div class="sheet" id="sheet"><div class="in">
+  <h3>🛒 Your Order <button id="bClose" aria-label="Close">✕</button></h3>
+  <div id="lines"></div>
+  <div class="total"><span>Total</span><span id="tot"></span></div>
+  <label class="f">Aapka naam *<input id="cName" placeholder="Rahul"></label>
+  <span class="f">Order type</span>
+  <div class="seg" id="seg">
+    <label><input type="radio" name="t" value="Dine-in" checked>🍽️ Dine-in</label>
+    <label><input type="radio" name="t" value="Takeaway">🛍️ Takeaway</label>
+    <label><input type="radio" name="t" value="Delivery">🛵 Delivery</label>
+  </div>
+  <label class="f" id="detWrap"><span id="detLbl">Table number *</span><input id="cDet" placeholder="5"></label>
+  <label class="f">Phone<input id="cPhone" inputmode="tel" placeholder="98xxxxxxxx"></label>
+  <label class="f">Note (optional)<textarea id="cNote" rows="2" placeholder="Kam teekha, extra chutney..."></textarea></label>
+  <div class="err" id="err"></div>
+  <a class="wa" id="wa" href="#" target="_blank" rel="noopener">📲 Order on WhatsApp</a>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- CSV parser (handles quotes, commas, newlines) ---- */
+function parseCSV(t){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===',' ){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()!==''));
+}
+const sheetId=s=>{const m=String(s).match(/\/d\/([a-zA-Z0-9-_]{20,})/);return m?m[1]:(/^[a-zA-Z0-9-_]{20,}$/.test(s.trim())?s.trim():null)};
+async function getTab(id,tab){
+  const u=`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}&t=${Date.now()}`;
+  const r=await fetch(u);if(!r.ok)throw new Error('http '+r.status);
+  const txt=await r.text();if(/^\s*</.test(txt))throw new Error('private');
+  return parseCSV(txt);
+}
+const yes=v=>!/^(no|n|false|0|nahi|off)$/i.test(String(v).trim());
+const isVeg=v=>!/^(non|nv|no|n|false|0|non-veg|nonveg)/i.test(String(v).trim());
+async function loadSheet(id){
+  const [m,s]=await Promise.all([getTab(id,'Menu'),getTab(id,'Settings').catch(()=>[])]);
+  // Settings tab: row 1 = headings (Name | WhatsApp | Tagline), row 2 = values
+  const set={};(s[0]||[]).forEach((h,i)=>{if(h.trim())set[h.trim().toLowerCase()]=((s[1]||[])[i]||'').trim()});
+  const head=(m[0]||[]).map(h=>h.trim().toLowerCase());
+  const col=k=>head.findIndex(h=>h.startsWith(k));
+  const C={cat:col('cat'),item:col('item'),price:col('price'),veg:col('veg'),emoji:col('emoji'),av:col('avail'),desc:col('desc')};
+  if(C.item<0||C.price<0)throw new Error('columns');
+  const items=m.slice(1).map((r,i)=>({id:'i'+i,n:(r[C.item]||'').trim(),p:Math.round(parseFloat(String(r[C.price]).replace(/[^\d.]/g,''))||0),
+    cat:(C.cat>=0&&r[C.cat]||'Menu').trim(),v:C.veg<0||isVeg(r[C.veg]),e:C.emoji>=0?(r[C.emoji]||'').trim():'',
+    d:C.desc>=0?(r[C.desc]||'').trim():'',on:C.av<0||yes(r[C.av])})).filter(x=>x.n&&x.on);
+  const wa=(set['whatsapp']||set['whatsapp number']||'').replace(/\D/g,'');
+  return {name:set['name']||set['restaurant name']||'Menu',tag:set['tagline']||'Menu dekho, order karo — seedha WhatsApp par',wa:wa.length===10?'91'+wa:wa,items};
+}
+
+/* ---- Customer menu ---- */
+let SHOP=null,all=[];const cart={};
+function draw(){
+  const cs=[...new Set(all.map(i=>i.cat))];
+  $('cats').innerHTML=cs.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('');
+  $('menu').innerHTML=cs.length?cs.map((c,i)=>`<div class="cat" id="c${i}"><h2>${esc(c)}</h2>${all.filter(x=>x.cat===c).map(({id,n,p,e,v,d})=>{const q=cart[id]||0;
+    return `<div class="it"><div class="em">${esc(e||'🍽️')}</div><div class="tx"><b><span class="veg ${v?'':'nv'}"></span>${esc(n)}</b>${d?`<div class="ds">${esc(d)}</div>`:''}<div class="pr">₹${p}</div></div>${
+    q?`<div class="qty"><button data-m="${id}">−</button><b>${q}</b><button data-a="${id}">+</button></div>`:`<button class="add" data-a="${id}">ADD</button>`}</div>`}).join('')}</div>`).join(''):'<div class="msg">Menu abhi khali hai.</div>';
+  const cnt=Object.values(cart).reduce((a,b)=>a+b,0);
+  $('bar').style.display=cnt?'block':'none';
+  $('bCount').textContent=cnt+(cnt>1?' items':' item');$('bTot').textContent=`View Cart ₹${total()} →`;
+}
+const total=()=>all.reduce((s,i)=>s+(cart[i.id]||0)*i.p,0);
+$('cats').onclick=e=>{const i=e.target.dataset.i;if(i!=null)$('c'+i).scrollIntoView({behavior:'smooth'})};
+$('menu').onclick=e=>{const a=e.target.dataset.a,m=e.target.dataset.m;
+  if(a)cart[a]=(cart[a]||0)+1;if(m){cart[m]--;if(!cart[m])delete cart[m]}
+  if(a||m){draw();if($('sheet').style.display==='flex')sheetDraw()}};
+function sheetDraw(){const ls=all.filter(i=>cart[i.id]);if(!ls.length){$('sheet').style.display='none';return}
+  $('lines').innerHTML=ls.map(i=>`<div class="line"><span>${cart[i.id]} × ${esc(i.n)}</span><span>₹${cart[i.id]*i.p}</span></div>`).join('');
+  $('tot').textContent='₹'+total();upd()}
+$('bCart').onclick=()=>{$('sheet').style.display='flex';sheetDraw()};
+$('bClose').onclick=()=>$('sheet').style.display='none';
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').style.display='none'};
+const type=()=>document.querySelector('input[name=t]:checked').value;
+$('seg').onchange=()=>{const t=type();$('detWrap').style.display=t==='Takeaway'?'none':'block';
+  $('detLbl').textContent=t==='Delivery'?'Delivery address *':'Table number *';$('cDet').placeholder=t==='Delivery'?'House no, area, landmark':'5';upd()};
+['cName','cDet','cPhone','cNote'].forEach(id=>$(id).oninput=upd);
+function upd(){
+  const t=type(),name=$('cName').value.trim(),det=$('cDet').value.trim();
+  let err='';if(!name)err='Naam bharo';else if(t!=='Takeaway'&&!det)err=t==='Delivery'?'Address bharo':'Table number bharo';
+  $('err').textContent=err;$('wa').classList.toggle('dis',!!err);
+  let msg=`🧾 *New Order #${String(Date.now()).slice(-5)}* — ${SHOP.name}\n\n`;
+  all.filter(i=>cart[i.id]).forEach(i=>msg+=`• ${cart[i.id]} × ${i.n} — ₹${cart[i.id]*i.p}\n`);
+  msg+=`\n💰 *Total: ₹${total()}*\n\n👤 ${name}\n📦 ${t}`;
+  if(t==='Dine-in')msg+=`\n🪑 Table: ${det}`;if(t==='Delivery')msg+=`\n📍 ${det}`;
+  if($('cPhone').value.trim())msg+=`\n📞 ${$('cPhone').value.trim()}`;
+  if($('cNote').value.trim())msg+=`\n📝 ${$('cNote').value.trim()}`;
+  $('wa').href=`https://wa.me/${SHOP.wa}?text=${encodeURIComponent(msg)}`;
+}
+
+/* ---- Setup / QR generator ---- */
+function baseUrl(){return location.href.split(/[?#]/)[0]}
+$('sGo').onclick=async()=>{
+  const id=sheetId($('sLink').value),out=$('sOut');
+  if(!id){out.innerHTML='<p class="bad">Sahi Google Sheet link daalo.</p>';return}
+  out.innerHTML='<p class="muted">Check ho raha hai...</p>';
+  try{const d=await loadSheet(id);
+    const url=baseUrl()+'?sheet='+id;
+    out.innerHTML=`<p class="ok">✅ ${esc(d.name)} — ${d.items.length} items mile, WhatsApp: +${esc(d.wa||'❌ number missing')}</p>
+      <div id="printArea"><h2>${esc(d.name)}</h2><p>📱 Scan karo &amp; order karo</p><div class="qr" id="qrBox"></div></div>
+      <div class="link" id="lnk"></div>
+      <button class="go" id="bCopy">📋 Link copy karo</button><button class="go" id="bPrint" style="background:var(--ink);color:var(--bg)">🖨️ QR print karo</button>`;
+    $('lnk').textContent=url;
+    new QRCode($('qrBox'),{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
+    $('bCopy').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('bCopy').textContent='✅ Copied',()=>{});
+    $('bPrint').onclick=()=>window.print();
+  }catch(e){out.innerHTML=`<p class="bad">${e.message==='columns'?'Menu tab mein "Item" aur "Price" column chahiye.':'Sheet nahi khuli — Share mein "Anyone with the link: Viewer" on karo aur tab ka naam "Menu" rakho.'}</p>`}
+};
+
+/* ---- Start ---- */
+(async()=>{
+  // Default restaurant (Ronak Restaurant). Naye client ke liye: link?sheet=SHEET_ID. Setup page: link?setup
+  const DEFAULT_SHEET='1OV9Yfjasl4J7sunJnV4oLXahtT7B7anLjIQmCY3-Ix8';
+  const q=new URLSearchParams(location.search);
+  const id=q.get('sheet')||(q.has('setup')?null:DEFAULT_SHEET);
+  if(!id){$('shopName').textContent='🔳 QR Order Setup';$('shopTag').textContent='Restaurant ke liye menu link & QR banao';$('vSetup').style.display='block';return}
+  $('vMenu').style.display='block';
+  try{SHOP=await loadSheet(id);all=SHOP.items;
+    $('shopName').textContent='🍛 '+SHOP.name;$('shopTag').textContent=SHOP.tag;document.title=SHOP.name+' — Menu';
+    if(!SHOP.wa){$('menu').innerHTML='<div class="msg">Restaurant ne WhatsApp number set nahi kiya.</div>';return}
+    draw();
+  }catch(e){$('shopTag').textContent='';$('menu').innerHTML='<div class="msg">Menu load nahi hua 😕<br>Internet check karke page refresh karo.</div>'}
+})();
+</script>
+</body>
+</html>
