@@ -171,7 +171,8 @@ $('bCart').onclick=()=>{$('sheet').style.display='flex';sheetDraw()};
 $('bClose').onclick=()=>$('sheet').style.display='none';
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').style.display='none'};
 const type=()=>document.querySelector('input[name=t]:checked').value;
-$('seg').onchange=()=>{const t=type();$('detWrap').style.display=t==='Takeaway'?'none':'block';
+const TABLE=(new URLSearchParams(location.search).get('table')||'').replace(/[^\w .-]/g,'').slice(0,10);
+$('seg').onchange=()=>{const t=type();$('detWrap').style.display=(t==='Takeaway'||(t==='Dine-in'&&TABLE))?'none':'block';if(t==='Dine-in'&&TABLE)$('cDet').value=TABLE;
   $('detLbl').textContent=t==='Delivery'?'Delivery address *':'Table number *';$('cDet').placeholder=t==='Delivery'?'House no, area, landmark':'5';upd()};
 ['cName','cDet','cPhone','cNote'].forEach(id=>$(id).oninput=upd);
 function upd(){
@@ -217,6 +218,7 @@ $('sGo').onclick=async()=>{
   try{SHOP=await loadSheet(id);all=SHOP.items;
     $('shopName').textContent='🍛 '+SHOP.name;$('shopTag').textContent=SHOP.tag;document.title=SHOP.name+' — Menu';
     if(!SHOP.wa){$('menu').innerHTML='<div class="msg">Restaurant ne WhatsApp number set nahi kiya.</div>';return}
+    if(TABLE){$('shopTag').textContent='🪑 Table '+TABLE+' — order karo';$('cDet').value=TABLE;$('detWrap').style.display='none'}
     draw();
   }catch(e){$('shopTag').textContent='';$('menu').innerHTML='<div class="msg">Menu load nahi hua 😕<br>Internet check karke page refresh karo.</div>'}
 })();
